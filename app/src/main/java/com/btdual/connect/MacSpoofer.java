@@ -24,6 +24,7 @@ public class MacSpoofer {
 
     public String genSpoof(String orig){
         String[] p=orig.split(":");
+        if(p.length<6) return "AA:BB:CC:DD:EE:FF";
         Random r=new Random();
         StringBuilder sb=new StringBuilder();
         sb.append(p[0]).append(":").append(p[1]).append(":");
