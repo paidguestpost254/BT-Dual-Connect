@@ -2,14 +2,14 @@ plugins {
     id 'com.android.application'
 }
 android {
-    namespace 'com.btdual.connect'
+    namespace 'com.hussain.connect'
     compileSdk 34
     defaultConfig {
-        applicationId "com.btdual.connect"
+        applicationId "com.hussain.connect"
         minSdk 21
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 3
+        versionName "3.0"
     }
     buildTypes {
         release {

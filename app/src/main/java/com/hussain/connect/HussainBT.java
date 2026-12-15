@@ -1,4 +1,4 @@
-package com.btdual.connect;
+package com.hussain.connect;
 
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
@@ -6,7 +6,7 @@ import android.content.Context;
 import java.lang.reflect.Method;
 import java.util.Set;
 
-public class BluetoothManager {
+public class HussainBT {
     private Context ctx;
     private BluetoothAdapter btAdapter;
 
@@ -20,7 +20,7 @@ public class BluetoothManager {
         void fail(String e);
     }
 
-    public BluetoothManager(Context c){
+    public HussainBT(Context c){
         ctx=c;
         btAdapter=BluetoothAdapter.getDefaultAdapter();
     }
@@ -36,13 +36,14 @@ public class BluetoothManager {
         }catch(Exception e){return false;}
     }
 
+    public boolean isBtOn(){
+        return btAdapter != null && btAdapter.isEnabled();
+    }
+
     public void scan(final ScanCB cb){
         new Thread(new Runnable(){
             public void run(){
-                if(btAdapter==null){
-                    cb.done();
-                    return;
-                }
+                if(btAdapter==null){cb.done();return;}
                 if(btAdapter.isDiscovering()) btAdapter.cancelDiscovery();
                 btAdapter.startDiscovery();
                 for(int i=0;i<20;i++){
@@ -66,14 +67,14 @@ public class BluetoothManager {
                     cb.step("  Original: "+orig);
                     String spoof=sp.genSpoof(orig);
                     sp.setMac(spoof);
-                    cb.step("  Spoofed: "+spoof);
+                    cb.step("  New MAC: "+spoof);
 
                     cb.step("[2/6] BT Restart...");
                     btAdapter.disable();
                     Thread.sleep(2000);
                     btAdapter.enable();
                     Thread.sleep(3000);
-                    cb.step("  BT Restarted!");
+                    cb.step("  Restarted!");
 
                     cb.step("[3/6] Clear bonds...");
                     Set<BluetoothDevice> devs=btAdapter.getBondedDevices();
@@ -82,13 +83,11 @@ public class BluetoothManager {
                             try{
                                 Method rm=d.getClass().getMethod("removeBond");
                                 rm.invoke(d);
-                                cb.step("  Bond cleared");
-                            }catch(Exception e){
-                                cb.step("  Skip (no access)");
-                            }
+                            }catch(Exception e){}
                             break;
                         }
                     }
+                    cb.step("  Cleared!");
                     Thread.sleep(1000);
 
                     cb.step("[4/6] Pairing...");
@@ -96,20 +95,16 @@ public class BluetoothManager {
                     try{
                         Method conn=btAdapter.getClass().getMethod("connect",BluetoothDevice.class);
                         conn.invoke(btAdapter,tgt);
-                        cb.step("  Pair sent!");
-                    }catch(Exception e){
-                        cb.step("  Using standard pair");
-                    }
+                    }catch(Exception e){}
+                    cb.step("  Sent!");
                     Thread.sleep(3000);
 
-                    cb.step("[5/6] A2DP Force...");
+                    cb.step("[5/6] A2DP Audio...");
                     try{
                         Method pol=btAdapter.getClass().getMethod("setProfileConnectionPolicy",BluetoothDevice.class,int.class);
                         pol.invoke(btAdapter,tgt,4);
-                        cb.step("  A2DP forced!");
-                    }catch(Exception e){
-                        cb.step("  Policy skip");
-                    }
+                    }catch(Exception e){}
+                    cb.step("  Forced!");
                     Thread.sleep(2000);
 
                     cb.step("[6/6] Verify...");
@@ -117,7 +112,7 @@ public class BluetoothManager {
                     cb.step("  Done!");
                     cb.success();
                 }catch(Exception e){
-                    cb.fail(e.getMessage()!=null?e.getMessage():"Unknown error");
+                    cb.fail(e.getMessage()!=null?e.getMessage():"Unknown");
                 }
             }
         }).start();

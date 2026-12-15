@@ -1,4 +1,4 @@
-package com.btdual.connect;
+package com.hussain.connect;
 
 import android.app.Activity;
 import android.bluetooth.BluetoothDevice;
@@ -16,10 +16,10 @@ import android.widget.Toast;
 
 public class MainActivity extends Activity {
     private TextView statusText;
-    private Button scanBtn, connectBtn;
+    private Button scanBtn, connectBtn, clearBtn;
     private ProgressBar progressBar;
     private ScrollView scroll;
-    private BluetoothManager btManager;
+    private HussainBT btManager;
     private String selectedMac = "";
 
     @Override
@@ -28,49 +28,59 @@ public class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(24, 24, 24, 24);
-        root.setBackgroundColor(Color.parseColor("#0D0D1A"));
+        root.setPadding(20, 20, 20, 20);
+        root.setBackgroundColor(Color.parseColor("#0A0A1A"));
 
         TextView title = new TextView(this);
-        title.setText("BT DUAL CONNECT");
-        title.setTextSize(22);
+        title.setText("HUSSAIN CONNECT");
+        title.setTextSize(24);
         title.setTextColor(Color.parseColor("#00FF88"));
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setGravity(Gravity.CENTER);
-        title.setPadding(0, 16, 0, 8);
+        title.setPadding(0, 12, 0, 4);
         root.addView(title);
 
         TextView sub = new TextView(this);
-        sub.setText("2 Devices - 1 Speaker - MAC Spoof");
-        sub.setTextSize(13);
-        sub.setTextColor(Color.parseColor("#888888"));
+        sub.setText("2 Devices | 1 Speaker | MAC Spoof");
+        sub.setTextSize(12);
+        sub.setTextColor(Color.parseColor("#666666"));
         sub.setGravity(Gravity.CENTER);
-        sub.setPadding(0, 0, 0, 20);
+        sub.setPadding(0, 0, 0, 16);
         root.addView(sub);
 
         LinearLayout btnRow = new LinearLayout(this);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
 
         scanBtn = new Button(this);
-        scanBtn.setText("SCAN DEVICES");
-        scanBtn.setBackgroundColor(Color.parseColor("#00AA55"));
+        scanBtn.setText("SCAN");
+        scanBtn.setBackgroundColor(Color.parseColor("#00CC66"));
         scanBtn.setTextColor(Color.WHITE);
-        scanBtn.setTextSize(14);
-        scanBtn.setPadding(16, 20, 16, 20);
+        scanBtn.setTextSize(13);
+        scanBtn.setPadding(12, 18, 12, 18);
         LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, -2, 1f);
-        lp1.setMargins(0, 0, 8, 0);
+        lp1.setMargins(0, 0, 6, 0);
         btnRow.addView(scanBtn, lp1);
 
         connectBtn = new Button(this);
         connectBtn.setText("CONNECT");
-        connectBtn.setBackgroundColor(Color.parseColor("#0066FF"));
+        connectBtn.setBackgroundColor(Color.parseColor("#0055FF"));
         connectBtn.setTextColor(Color.WHITE);
-        connectBtn.setTextSize(14);
+        connectBtn.setTextSize(13);
         connectBtn.setEnabled(false);
-        connectBtn.setPadding(16, 20, 16, 20);
+        connectBtn.setPadding(12, 18, 12, 18);
         LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, -2, 1f);
-        lp2.setMargins(8, 0, 0, 0);
+        lp2.setMargins(3, 0, 3, 0);
         btnRow.addView(connectBtn, lp2);
+
+        clearBtn = new Button(this);
+        clearBtn.setText("CLEAR");
+        clearBtn.setBackgroundColor(Color.parseColor("#555555"));
+        clearBtn.setTextColor(Color.WHITE);
+        clearBtn.setTextSize(13);
+        clearBtn.setPadding(12, 18, 12, 18);
+        LinearLayout.LayoutParams lp3 = new LinearLayout.LayoutParams(0, -2, 1f);
+        lp3.setMargins(6, 0, 0, 0);
+        btnRow.addView(clearBtn, lp3);
 
         root.addView(btnRow);
 
@@ -78,25 +88,25 @@ public class MainActivity extends Activity {
         progressBar.setIndeterminate(true);
         progressBar.setVisibility(View.GONE);
         LinearLayout.LayoutParams lpP = new LinearLayout.LayoutParams(-1, -2);
-        lpP.setMargins(0, 12, 0, 12);
+        lpP.setMargins(0, 10, 0, 10);
         root.addView(progressBar, lpP);
 
         scroll = new ScrollView(this);
         scroll.setBackgroundColor(Color.parseColor("#000000"));
-        scroll.setPadding(12, 12, 12, 12);
+        scroll.setPadding(10, 10, 10, 10);
         LinearLayout.LayoutParams lpS = new LinearLayout.LayoutParams(-1, 0, 1f);
-        lpS.setMargins(0, 12, 0, 0);
+        lpS.setMargins(0, 10, 0, 0);
 
         statusText = new TextView(this);
         statusText.setTextColor(Color.parseColor("#00FF88"));
-        statusText.setTextSize(12);
+        statusText.setTextSize(11);
         statusText.setTypeface(Typeface.MONOSPACE);
         scroll.addView(statusText);
         root.addView(scroll, lpS);
 
         setContentView(root);
 
-        btManager = new BluetoothManager(this);
+        btManager = new HussainBT(this);
 
         scanBtn.setOnClickListener(new View.OnClickListener(){
             public void onClick(View v){ doScan(); }
@@ -104,27 +114,38 @@ public class MainActivity extends Activity {
         connectBtn.setOnClickListener(new View.OnClickListener(){
             public void onClick(View v){ doConnect(); }
         });
+        clearBtn.setOnClickListener(new View.OnClickListener(){
+            public void onClick(View v){
+                statusText.setText("");
+                selectedMac = "";
+                connectBtn.setEnabled(false);
+            }
+        });
 
-        log("=== BT Dual Connect v2.0 ===");
-        log("Root: " + (btManager.isRoot() ? "YES" : "NO"));
+        log("╔══════════════════════════╗");
+        log("║  HUSSAIN CONNECT v3.0   ║");
+        log("╚══════════════════════════╝");
         log("");
-        log("Steps:");
-        log("1. SCAN dabao");
-        log("2. Speaker select karo");
-        log("3. CONNECT dabao");
+        log("Root: " + (btManager.isRoot() ? "YES ✓" : "NO ✗"));
+        log("BT: " + (btManager.isBtOn() ? "ON ✓" : "OFF ✗"));
+        log("");
+        log("Instructions:");
+        log("1. SCAN - Speaker dhoondo");
+        log("2. CONNECT - Join karo");
+        log("3. Done! Music enjoy karo");
         log("");
     }
 
     void doScan(){
-        log("--- Scanning Bluetooth ---");
+        log("--- SCANNING ---");
         scanBtn.setEnabled(false);
         progressBar.setVisibility(View.VISIBLE);
-        btManager.scan(new BluetoothManager.ScanCB(){
+        btManager.scan(new HussainBT.ScanCB(){
             public void onFound(final BluetoothDevice d){
                 runOnUiThread(new Runnable(){
                     public void run(){
                         String name = d.getName() != null ? d.getName() : "Unknown";
-                        log("[FOUND] " + name + " [" + d.getAddress() + "]");
+                        log("> " + name + " [" + d.getAddress() + "]");
                         selectedMac = d.getAddress();
                         connectBtn.setEnabled(true);
                     }
@@ -135,10 +156,7 @@ public class MainActivity extends Activity {
                     public void run(){
                         progressBar.setVisibility(View.GONE);
                         scanBtn.setEnabled(true);
-                        log("--- Scan Complete ---");
-                        if(!selectedMac.isEmpty()){
-                            log("Selected: " + selectedMac);
-                        }
+                        log("--- SCAN DONE ---");
                     }
                 });
             }
@@ -151,20 +169,20 @@ public class MainActivity extends Activity {
             return;
         }
         log("");
-        log("--- Connecting ---");
+        log("=== CONNECTING ===");
         log("Target: " + selectedMac);
         connectBtn.setEnabled(false);
         progressBar.setVisibility(View.VISIBLE);
-        btManager.connect(selectedMac, new BluetoothManager.ConnCB(){
+        btManager.connect(selectedMac, new HussainBT.ConnCB(){
             public void step(final String s){
                 runOnUiThread(new Runnable(){public void run(){log(s);}});
             }
             public void success(){
                 runOnUiThread(new Runnable(){public void run(){
                     log("");
-                    log("=========================");
-                    log("  SUCCESS! CONNECTED!");
-                    log("=========================");
+                    log("★★★ SUCCESS ★★★");
+                    log("Speaker Connected!");
+                    log("Music chalao ab!");
                     progressBar.setVisibility(View.GONE);
                     connectBtn.setEnabled(true);
                 }});
@@ -173,7 +191,7 @@ public class MainActivity extends Activity {
                 runOnUiThread(new Runnable(){public void run(){
                     log("");
                     log("ERROR: " + e);
-                    log("Manual try: Settings > Bluetooth");
+                    log("Try: Settings > Bluetooth");
                     progressBar.setVisibility(View.GONE);
                     connectBtn.setEnabled(true);
                 }});
